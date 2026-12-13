@@ -33,7 +33,7 @@ const seconds = () => new Date().toISOString().slice(11, 19);
 
 const emulator = new V86({
   wasm_path: path.join(ROOT, "build/v86.wasm"),
-  memory_size: 256 * 1024 * 1024,
+  memory_size: 512 * 1024 * 1024,
   vga_memory_size: 2 * 1024 * 1024,
   bios: { url: path.join(ROOT, "bios/seabios.bin") },
   vga_bios: { url: path.join(ROOT, "bios/vgabios.bin") },

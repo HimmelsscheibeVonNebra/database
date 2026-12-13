@@ -11,5 +11,9 @@ while :; do
     [ -f /tmp/.pg-install ] || { sleep 1; continue; }
     rm -f /tmp/.pg-install /tmp/.pg-install.done
     tar -xf /mnt/9p/pg/pg.tar -C / >/tmp/.pg-install.log 2>&1
-    echo $? >/tmp/.pg-install.done
+    code=$?
+    done_file=$(mktemp /tmp/.pg-install.XXXXXX) || continue
+    printf '%s\n' "$code" >"$done_file"
+    chown student:student "$done_file"
+    mv -fT "$done_file" /tmp/.pg-install.done
 done

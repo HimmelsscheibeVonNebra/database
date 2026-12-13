@@ -76,7 +76,8 @@ PYTHON_LAB = Path(os.environ.get("PYTHON_LAB", REPO.parent / "Python_lab"))
 SQLITE_PACKAGES = ["musl", "busybox", "sqlite", "nano", "ncurses-terminfo-base"]
 # Flask apps (under /home/student) on the bookstore database: {folder: shares madang_web's CSS}
 FLASK_DB_APPS = {"madang_web": False, "search_app": True, "crud_app": True,
-                 "rest_api": False, "login_app": True, "shop_app": True}
+                 "rest_api": False, "login_app": True, "shop_app": True,
+                 "secure_app": True}
 # Never needed in a guest that only runs a terminal
 PRUNE = ["usr/share/man", "usr/share/doc", "usr/share/info", "usr/include",
          "lib/apk", "etc/apk", "var/cache/apk"]
@@ -462,14 +463,21 @@ def pg_tree(indexes):
     run time, as its own tree -- it goes into the PostgreSQL image, or into a
     tar for the Flask image (pg_entries leaves out what the image has)."""
     order = resolve_all(indexes, PG_PACKAGES, PG_DROP)
-    postgis_sql = f"usr/share/postgresql18/extension/postgis--{next(a.pkgs['postgis']['V'] for a in indexes if 'postgis' in a.pkgs)}.sql"
-    owner, tree, had = {}, Tree(), set()
+    owner, tree = {}, Tree()
     for p in order:
         before = set(tree.e)
         tree.add_tar(open_pkg(indexes, p))
         for path in tree.e.keys() - before:
             owner[path] = p
-    for path in [p for p in tree.e if any(re.fullmatch(rx, p) for rx in PG_SKIP) and p != postgis_sql]:
+    ext_dir = "usr/share/postgresql18/extension"
+    control = f"{ext_dir}/postgis.control"
+    version = re.search(rb"^default_version\s*=\s*'([^']+)'", tree.e[control]["data"], re.M)
+    if not version:
+        sys.exit("postgis.control has no default_version")
+    keep = {control, f"{ext_dir}/postgis--{version[1].decode()}.sql"}
+    if not keep <= tree.e.keys():
+        sys.exit("PostGIS extension files are incomplete")
+    for path in [p for p in tree.e if p not in keep and any(re.fullmatch(rx, p) for rx in PG_SKIP)]:
         del tree.e[path]
     # Alpine's package script links the tools into /usr/bin; it is never run
     # here (as /init makes the BusyBox links, the images make these).
@@ -732,7 +740,7 @@ def bake_pg(main, entries, conf, sql, out):
         tree.add_tar(main.open(p))
     tree.e.update(pg_entries(entries, tree.e))
     mtime = inputs_mtime(REPO / "rootfs/common", REPO / "rootfs/postgresql", REPO / "rootfs/pg", REPO / "data")
-    finish(tree, "postgresql", mtime, {}, out=work / "rootfs.cpio.gz")
+    finish(tree, "postgresql", mtime, {}, pg=True, out=work / "rootfs.cpio.gz")
     # The 9p share the files go through: an empty /host, as the SQLite image's
     (work / "9p" / "base").mkdir(parents=True, exist_ok=True)
     (work / "9p" / "fs.json").write_text('{"fsroot":[["host",0,0,16877,0,0,[]]],"version":3,"size":0}')
@@ -757,7 +765,9 @@ def build_postgresql(main, parts):
     mtime = inputs_mtime(REPO / "rootfs/common", REPO / "rootfs/postgresql", REPO / "rootfs/pg", REPO / "data")
     tree.file("usr/local/share/pgdata.tar.gz", gzip.compress(template, compresslevel=9, mtime=0),
               0o644, mtime=mtime)
-    finish(tree, "postgresql", mtime, {"madang.sql": (REPO / "data/madang_pg.sql").read_bytes()}, pg=True)
+    home = {"madang.sql": (REPO / "data/madang_pg.sql").read_bytes(),
+            "gis.sql": (REPO / "data/gis.sql").read_bytes()}
+    finish(tree, "postgresql", mtime, home, pg=True)
     build_9p("postgresql", {}, mtime)
 
 
@@ -812,7 +822,7 @@ def build_flask(alpine, community, parts):
         if styled:
             extra[f"{app_dir}/static/style.css"] = css
     finish(tree, "flask", mtime, extra, init_extra=PG_INSTALL_INIT, pg=True)
-    build_9p("flask", {"py/flask.zip": flask_zip, "pg/pg.tar": tar_of(pg), "pg/pgdata.tar": template}, mtime)
+    build_9p("flask", {"py/flask.zip": flask_zip, "pg/pg.tar": tar_of(pg), "pg/pgdata.tar.gz": gzip.compress(template, compresslevel=9, mtime=0)}, mtime)
     write_zip(REPO / "downloads/madang_web.zip", {
         "madang_web": (REPO / "rootfs/flask/home/student/madang_web", {"madang.sql": sql}),
     })
@@ -827,11 +837,12 @@ def main():
     if "sqlite" in which:
         build_sqlite(alpine)
     if {"flask", "postgresql"} & set(which):
-        parts = pg_parts(alpine, Alpine("community"))
+        community = Alpine("community")
+        parts = pg_parts(alpine, community)
     if "postgresql" in which:
         build_postgresql(alpine, parts)
     if "flask" in which:
-        build_flask(alpine, parts)
+        build_flask(alpine, community, parts)
 
 
 if __name__ == "__main__":
