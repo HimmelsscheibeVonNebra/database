@@ -515,7 +515,7 @@
     syncButton.addEventListener("click", async () => {
       if (window.showDirectoryPicker) {
         try {
-          const handle = await window.showDirectoryPicker({ id: "db-madang", mode: "read" });
+          const handle = await window.showDirectoryPicker({ id: "database", mode: "read" });
           start({ name: handle.name, handle });
         } catch (err) {
           if (err && err.name !== "AbortError") say({ en: `Could not open the folder: ${err.message || err}`, ko: `폴더를 열지 못했습니다: ${err.message || err}` });

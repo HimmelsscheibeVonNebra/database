@@ -18,7 +18,7 @@
 
 ## 언어 (영어/한국어)
 
-Python Lab과 같은 방식입니다. 모든 페이지는 두 언어를 함께 담고(`<span lang="en">`, `<span lang="ko">`), `js/lang.js`가 `<html data-lang>`으로 하나만 보입니다. 기본은 영어이고, 오른쪽 위의 EN/한국어 버튼으로 바꾼 선택은 그 브라우저에 저장됩니다(`db-madang-lang`). GitHub Pages에서는 Python Lab과 주소(origin)가 같으므로, 이 사이트에서 아직 고르지 않았으면 Python Lab에서 고른 언어(`python-lab-lang`)를 따릅니다. 터미널 상태 표시, 폴더 연결, 앱 미리보기의 메시지(`js/lab.js`)도 같은 선택을 따릅니다.
+Python Lab과 같은 방식입니다. 모든 페이지는 두 언어를 함께 담고(`<span lang="en">`, `<span lang="ko">`), `js/lang.js`가 `<html data-lang>`으로 하나만 보입니다. 기본은 영어이고, 오른쪽 위의 EN/한국어 버튼으로 바꾼 선택은 그 브라우저에 저장됩니다(`database-lang`). GitHub Pages에서는 Python Lab과 주소(origin)가 같으므로, 이 사이트에서 아직 고르지 않았으면 Python Lab에서 고른 언어(`python-lab-lang`)를 따릅니다. 터미널 상태 표시, 폴더 연결, 앱 미리보기의 메시지(`js/lab.js`)도 같은 선택을 따릅니다.
 
 - 한국어 `content/<실습>.json`이 명령·테스트의 기준이고, `content/en/<실습>.json`에는 영어 문장(제목·요약·단계 설명)만 있습니다. 단계 수가 다르면 생성기가 멈춥니다. 실행 순서를 고치면 두 파일을 함께 고칩니다.
 - 명령 요약은 `content/notes/<실습>.html`과 `content/notes/en/<실습>.html`.

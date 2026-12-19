@@ -7,7 +7,7 @@
 // <head> (before the body is drawn) so the page never flashes the other
 // language.
 (function () {
-  const KEY = "db-madang-lang";
+  const KEY = "database-lang";
   // On GitHub Pages both labs share one origin: until a language is chosen
   // here, follow the one chosen in Python Lab.
   const PYTHON_LAB_KEY = "python-lab-lang";
