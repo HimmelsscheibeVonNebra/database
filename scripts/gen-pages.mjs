@@ -513,9 +513,9 @@ ${card(pgLab, {
   </article>
   <section class="notes" id="discussion" aria-labelledby="discussion-title">
     <h2 id="discussion-title">${bothText("Project discussion", "프로젝트 토론")}</h2>
-    <p><a href="https://github.com/HimmelsscheibeVonNebra/db-madang/discussions">${bothText("Open GitHub Discussions", "GitHub에서 토론 보기")}</a></p>
+    <p><a href="https://github.com/HimmelsscheibeVonNebra/database/discussions">${bothText("Open GitHub Discussions", "GitHub에서 토론 보기")}</a></p>
     <script src="https://giscus.app/client.js"
-            data-repo="HimmelsscheibeVonNebra/db-madang" data-repo-id="R_kgDOV8lLsg"
+            data-repo="HimmelsscheibeVonNebra/database" data-repo-id="R_kgDOV8lLsg"
             data-category="Announcements" data-category-id="DIC_kwDOV8lLss4DNjUv"
             data-mapping="specific" data-term="Project discussion" data-strict="1"
             data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy"

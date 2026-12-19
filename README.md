@@ -2,7 +2,7 @@
 
 웹브라우저에서 32비트 x86 Linux를 부팅해 마당서점 DB(Book, Customer, Orders, Imported_Book)로 실습하는 교육용 환경입니다. [Python Lab](../Python_lab)과 같은 구조(v86 에뮬레이터 + xterm.js + 정적 파일)이며, 정적 파일만으로 동작하므로 GitHub Pages에 그대로 배포됩니다. 모든 페이지는 영어/한국어를 고를 수 있으며 기본은 영어입니다(Python Lab과 같음).
 
-배포: https://himmelsscheibevonnebra.github.io/db-madang/
+배포: https://himmelsscheibevonnebra.github.io/database/
 
 | 페이지 | 가상 머신 | 내용 |
 |---|---|---|
